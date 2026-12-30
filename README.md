@@ -1,27 +1,28 @@
-# ValueTree ML
+# ValueTree
 
-ValueTree investigates how edits to student training records affect model accuracy. The lab compares dataset versions with a Merkle tree, traces downstream stages through a dependency DAG, and schedules reversion trials with a max-heap.
+Edit one student's record and see how that change affects a pass/fail classifier.
 
-## Interactive lab
+**Run the demo:** open `dist/lab.html` in a browser. The compiled C module is included. For the introduction and guided solution, open `dist/index.html`.
 
-Open [dist/lab.html](dist/lab.html) in a browser. Choose a student, change the study minutes, outcome or cluster, and select **Run my edit**. Each run compares the new record with its previous version. The lab shows the changed leaf, affected stages, priority score and validation predictions.
+## Four algorithms to present
 
-The [homepage](dist/index.html) introduces the accuracy drop. The [solution walkthrough](dist/solution.html) explains the three data structures using the sample records.
+| File | What to show |
+| --- | --- |
+| `algorithms/merkle.c` | Each ID has a stable leaf. Compare the root hashes and descend into differing branches to find the edited row. |
+| `algorithms/dag.c` | Five directed edges describe the training pipeline. A breadth-first traversal follows affected stages from training data to the accuracy report. |
+| `algorithms/priority_queue.c` | Insert candidate IDs and scores into a binary max-heap. Remove the highest priority to schedule the next reversion trial. Smaller IDs win ties. |
+| `algorithms/decision_tree.c` | Learn up to two levels of decisions on study minutes. Each split reduces training mistakes, and each leaf predicts its majority label. |
 
-The browser runs the C decision tree from [decision_tree.c](decision_tree.c) as embedded WebAssembly. It learns up to two levels of decisions using study minutes. Cluster names help schedule experiments.
+## A two-minute demonstration
 
-## C command-line backend
+1. Open the lab and click **Reset sample**. The updated model gets 8 of the 12 validation students correct.
+2. For student **6**, change **Fail** to **Pass** and click **Run my edit**. Use **Find ID 6 in the tree** to inspect the changed leaf.
+3. Open **Trace dependencies** and step from the training data through preparation, training, evaluation and reporting.
+4. In **Schedule trials**, step through insertion and removal. For this edit, ID 6 has priority 80.00. The score combines change magnitude (30%), baseline model disagreement (50%), and updated cluster error (20%).
+5. Open **Review results**. The updated model recovers four predictions and scores 12/12. Reverting the edit in a separate trial shows its measured effect.
 
-The [backend guide](backend/README.md) covers the C17 CLI, build steps, test suite and scoring formula. The CLI uses a single learned threshold. The [sample CSVs](backend/data) contain the original and updated training data and the separate validation set.
+## How the files connect
 
-From the repository root, run these commands in PowerShell with CMake and a C17 compiler installed.
+The website lives in `dist/`. All three pages read the same student records from `sample.js`. The lab uses `bridge.js` to pass values to C and collect snapshots for the diagrams. `lab.js` handles editing, candidate scores, trial setup and presentation. `runtime.js` contains the compiled C module.
 
-```powershell
-Set-Location backend
-cmake -S . -B build
-cmake --build build --config Release
-ctest --test-dir build -C Release --output-on-failure
-.\build\Release\valuetree.exe demo row 3
-```
-
-For single-configuration builds, use the executable in the build folder directly.
+After changing the C files, run `.\build.ps1` with Zig installed (or pass `-Zig` followed by the compiler path). Refresh the lab. JavaScript and HTML edits only need a refresh.
