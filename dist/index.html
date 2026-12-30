@@ -1,6 +1,30 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trace the drop · ValueTree</title><link rel="stylesheet" href="story.css"><body><div class="top"><div class="bar"><a class="brand" href="index.html"><i>⑂</i> ValueTree</a><div class="links" role="navigation" aria-label="Main navigation"><a aria-current="page" href="index.html">Overview</a><a  href="solution.html">Solution</a><a  href="lab.html">Lab</a></div></div></div><main class="story">
-<section class="intro"><div><h1>Problem statement</h1><p>After a training dataset changes, model accuracy can drop. Which records changed, and which edits affected the predictions?</p></div>
-<div><h2>Objectives</h2><ol><li>Locate changes between dataset versions.</li><li>Trace the affected stages and rank edits for testing.</li><li>Retrain after reverting each selected edit and measure the accuracy change.</li></ol></div></section>
+<section class="intro">
+  <div class="opening">
+    <div class="problem">
+      <div class="label">Problem statement</div>
+      <h1>Which edits caused <em>accuracy to drop?</em></h1>
+      <p>Six training records changed. After retraining, four students received the wrong prediction.</p>
+      <a class="cta" href="#spreadsheet-demo">Run the comparison</a>
+    </div>
+    <figure class="accuracy" aria-label="Label flips example. Validation accuracy fell from 12 of 12 correct to 8 of 12 correct.">
+      <figcaption>Validation accuracy <span>Label flips</span></figcaption>
+      <div class="measure"><span>Original</span><strong>100%</strong></div>
+      <div class="segments" aria-hidden="true"></div>
+      <div class="measure"><span>Updated</span><strong>66.67%</strong></div>
+      <div class="segments updated" aria-hidden="true"></div>
+      <div class="key"><span>8 correct</span><span>4 incorrect</span></div>
+    </figure>
+  </div>
+  <div class="objectives">
+    <h2>Objectives</h2>
+    <ol>
+      <li>Find the changed records.</li>
+      <li>Trace dependencies and rank edits.</li>
+      <li>Revert each edit and measure its impact.</li>
+    </ol>
+  </div>
+</section>
 <section id="spreadsheet-demo" class="deck"><div class="label">Live demonstration</div><h2>Same students, different predictions</h2><p>Run the three Excel examples against the same 12 validation students. Each starts with the same original training sheet. The decision tree learns from study minutes, then we compare its predictions with the actual outcomes.</p>
 <div class="switch"><button id="runAll">Run all three datasets</button></div>
 <div id="comparison" aria-live="polite"></div>

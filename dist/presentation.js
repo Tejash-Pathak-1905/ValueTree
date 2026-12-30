@@ -98,6 +98,7 @@ function compareExamples(){
   });
 }
 get('runAll').onclick=compareExamples;
+document.querySelector('.problem .cta').onclick=compareExamples;
 function showSheets(){
   const sheets=[input.Original,input.Updated].map(rows=>new Map(rows.map(r=>[Number(r.id),r])));
   const ids=[...new Set(sheets.flatMap(sheet=>[...sheet.keys()]))].sort((a,b)=>a-b);
