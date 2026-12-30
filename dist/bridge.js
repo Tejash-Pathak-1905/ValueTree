@@ -60,3 +60,33 @@ function scheduleTrials(items, budget) {
     }
     return states;
 }
+
+function fit(rs){
+ wasm.reset_examples();
+ for(const r of Object.values(rs))wasm.add_example(r.m,r.y);
+ wasm.train();
+ return Array.from({length:8},(_,i)=>wasm.decision(i));
+}
+function predict(t,m){let i=1;while(t[i]>0)i=2*i+Number(m>=t[i]);return Number(t[i]===-2)}
+
+function candidate(id,before,after,base,updated,validation){
+    const a=before[id], b=after[id], r=b||a;
+    let mag=100;
+    if(a && b && a.y===b.y){
+        mag=Math.min(100,Math.max(Math.abs(a.m-b.m),a.g===b.g?0:25));
+    }
+    const loss=predict(base,r.m)!==r.y?100:0;
+    const group=validation.filter(v=>v.g===r.g);
+    const errors=group.filter(v=>predict(updated,v.m)!==v.y).length;
+    const err=group.length?Math.floor(100*errors/group.length):0;
+    const score=(30*mag+50*loss+20*err)/100;
+    return {id,name:'ID '+id,g:r.g,ids:[id],score,mag,loss,err,errors,total:group.length};
+}
+
+function priorityExplanation(c){
+    return '<div class="score-detail"><strong>How ID '+c.id+' gets its priority</strong>'+
+      '<p>Change magnitude · '+c.mag+' / 100. A label flip, addition or removal scores 100. Other edits use the minute difference capped at 100, with a minimum of 25 for a cluster move.</p>'+
+      '<p>Baseline disagreement · '+c.loss+' / 100. The original model '+(c.loss?'disagrees':'agrees')+' with the candidate label.</p>'+
+      '<p>Cluster error · '+c.err+' / 100. The updated model misses '+c.errors+' of '+c.total+' validation students in '+c.g+'. The percentage rounds down.</p>'+
+      '<code>0.30 × '+c.mag+' + 0.50 × '+c.loss+' + 0.20 × '+c.err+' = <b>'+c.score.toFixed(2)+'</b></code></div>';
+}

@@ -98,6 +98,27 @@ function compareExamples(){
   });
 }
 get('runAll').onclick=compareExamples;
+function showSheets(){
+  const sheets=[input.Original,input.Updated].map(rows=>new Map(rows.map(r=>[Number(r.id),r])));
+  const ids=[...new Set(sheets.flatMap(sheet=>[...sheet.keys()]))].sort((a,b)=>a-b);
+  const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const columns=['study_minutes','passed','cluster'];
+  const body=ids.map(id=>{
+    const [a,b]=sheets.map(sheet=>sheet.get(id));
+    const cells=[a,b].map((row,side)=>{
+      if(!row)return '<td colspan="3" class="missing">'+(side?'Removed':'Added')+'</td>';
+      const other=side?a:b;
+      return columns.map(key=>{
+        const changed=!other||row[key]!==other[key];
+        const value=key==='passed'?outcome(row[key]):escapeText(row[key]);
+        return '<td'+(changed?' class="edited-cell"':'')+'>'+value+'</td>';
+      }).join('');
+    });
+    return '<tr><th scope="row">'+id+'</th>'+cells.join('')+'</tr>';
+  }).join('');
+  const headings='<th>Minutes</th><th>Outcome</th><th>Cluster</th>';
+  get('training').innerHTML='<div class="sheet-scroll"><table><thead><tr><th rowspan="2">ID</th><th colspan="3">Original · '+input.Original.length+' rows</th><th colspan="3">Updated · '+input.Updated.length+' rows</th></tr><tr>'+headings+headings+'</tr></thead><tbody>'+body+'</tbody></table></div><p>Highlighted cells show the edits. Each row aligns the same student ID across both sheets.</p>';
+}
 function render(){
   const score=answers=>answers.filter((y,i)=>y===+input.Validation[i].passed).length;
   const total=input.Validation.length;
@@ -114,14 +135,14 @@ function render(){
 function table(labels,rows){return '<div class="sheet-scroll"><table><thead><tr>'+labels.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function loadCase(){
  token++;const c=cases[+get('example').value];input={Original:studentFiles.before,Updated:c.after,Validation:studentFiles.validation};original=updated=null;
- get('download').href='datasets/'+c.file+'.xlsx';get('download').hidden=false;get('caseNote').textContent=c.note;get('upload').value='';render();
+ get('download').href='datasets/'+c.file+'.xlsx';get('download').hidden=false;get('caseNote').textContent=c.note;get('upload').value='';showSheets();render();
 }
 get('example').innerHTML=cases.map((c,i)=>'<option value="'+i+'">'+c.name+'</option>').join('');
 get('example').onchange=loadCase;get('first').onclick=()=>{original=run(input.Original);updated=null;render()};get('second').onclick=()=>{updated=run(input.Updated);render()};
 get('upload').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  const ticket=++token;
- try{const parsed=await readWorkbook(file);if(ticket!==token)return;input=parsed;original=updated=null;get('example').selectedIndex=-1;get('download').hidden=true;get('caseNote').textContent='Loaded '+file.name+' · '+input.Original.length+' original and '+input.Updated.length+' updated records.';render()}
+ try{const parsed=await readWorkbook(file);if(ticket!==token)return;input=parsed;original=updated=null;get('example').selectedIndex=-1;get('download').hidden=true;get('caseNote').textContent='Loaded '+file.name+' · '+input.Original.length+' original and '+input.Updated.length+' updated records.';showSheets();render()}
  catch(err){if(ticket===token)get('caseNote').textContent='Could not load workbook. '+err.message+' The previous dataset is still selected.'}
 };
 loadCase();

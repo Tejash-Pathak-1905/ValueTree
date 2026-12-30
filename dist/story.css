@@ -8,3 +8,17 @@
 #comparison p,.sheet-help{color:#425748}
 #detail{scroll-margin-top:90px;margin-top:30px}
 .sheet-help{margin:8px 0 0;max-width:85ch}
+
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:36px 0 24px;border-bottom:1px solid #bdcdbb}
+.intro h1,.intro h2{font:normal 36px/1.2 Georgia;letter-spacing:-.03em;margin:0 0 12px}
+.intro p,.intro ol{margin:0}.intro ol{padding-left:21px}.intro li{margin-bottom:5px}
+#spreadsheet-demo{padding-top:28px}.training-pair table{min-width:730px}
+.training-pair thead tr:first-child th{background:#204532;color:white;font-size:17px;padding:10px}
+.training-pair thead tr:first-child th:last-child{background:#3b654c}
+.training-pair th:nth-child(5),.training-pair td:nth-child(5),.training-pair thead tr:nth-child(2) th:nth-child(4){border-left:2px solid #a9c1a8}
+.training-pair .edited-cell{background:#fce3d4;color:#6e371f;font-weight:600}
+.training-pair .missing{background:#e9ece7;color:#405747;text-align:center}
+.training-pair .sheet-scroll{margin-bottom:8px}.training-pair p{font-size:15px;color:#486051;margin:0 0 15px}
+.score-detail{background:#eef4e8;padding:16px;border-radius:10px;margin:15px 0}
+.score-detail p{margin:6px 0}.score-detail strong{color:#204532}.score-detail code{font-size:16px;color:#173b2a}
+@media(max-width:760px){.intro{grid-template-columns:1fr;gap:22px;padding-top:24px}.intro h1,.intro h2{font-size:30px}}
