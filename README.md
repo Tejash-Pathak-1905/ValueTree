@@ -26,3 +26,8 @@ Edit one student's record and see how that change affects a pass/fail classifier
 The website lives in `dist/`. All three pages read the same student records from `sample.js`. The lab uses `bridge.js` to pass values to C and collect snapshots for the diagrams. `lab.js` handles editing, candidate scores, trial setup and presentation. `runtime.js` contains the compiled C module.
 
 After changing the C files, run `.\build.ps1` with Zig installed (or pass `-Zig` followed by the compiler path). Refresh the lab. JavaScript and HTML edits only need a refresh.
+## Excel presentation
+
+Open **dist/index.html** and select **Start the Excel demo**. Choose one of the three workbooks in [dist/datasets](dist/datasets), or download it from the page. Each contains Original, Updated and Validation tabs. Click **Train original**, then **Train updated**, and compare each prediction with the actual outcome. To present your own edits, save a copy in Excel and load it using **Use an edited Excel workbook**.
+
+On the Solution page, **See a branching DAG** opens the static campus analytics example. The green branch identifies the downstream computations affected by a corrected attendance upload.
