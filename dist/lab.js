@@ -22,18 +22,47 @@ function rebuild(){
  base=fit(before);updated=fit(after);candidates=changes.map(candidate);groups=[];
  for(const c of candidates){let g=groups.find(x=>x.name===c.g);if(g){g.ids.push(c.id);g.score=Math.max(g.score,c.score)}else groups.push({...c,name:c.g,ids:[c.id]})}
  step=[0,0,0];mode='row';budget=Math.min(3,changes.length);go(0);
- $('student').innerHTML=Object.keys(after).map(id=>'<option>'+id+'</option>').join('');
- $('student').value=edited||6;loadStudent();
- let summary=(edited?'Your run · ID '+edited+' · '+row(before[edited])+' → '+row(after[edited]):changes.length?'Sample run · original versus updated CSV':'Original data · choose a student to make your first edit');
+ drawSheet();
+ const summary = edited ? 'Your run · '+changes.map(id=>'ID '+id).join(', ') : changes.length ? 'Sample run · original versus updated data' : 'Original data · edit any row to begin';
  $('runline').textContent=summary+' · Accuracy '+count(V,base)+'/12 → '+count(V,updated)+'/12';
  $('records').innerHTML='<h3>Training records</h3>'+table(['ID','Before','After'],ids.map(id=>[id,row(before[id]),row(after[id])]))+'<h3>Validation students</h3>'+table(['ID','Minutes','Actual','Cluster'],Object.entries(validation).map(([id,r])=>[id,r.m,r.y?'Pass':'Fail',r.g]));
 }
-function loadStudent(){let r=after[$('student').value];$('minutes').value=r.m;$('outcome').value=r.y;$('cluster').value=r.g;$('notice').textContent='Current record · '+row(r)}
-$('student').onchange=loadStudent;
+function drawSheet(){
+ const options=(list,value)=>list.map(([key,name])=>'<option value="'+key+'" '+(key===value?'selected':'')+'>'+name+'</option>').join('');
+ const cells=Object.entries(after).map(([id,r])=>[
+   '<strong>'+id+'</strong>',
+   '<input aria-label="Study minutes for student '+id+'" id="m'+id+'" type="number" min="0" max="1440" required step="1" value="'+r.m+'">',
+   '<select id="y'+id+'" aria-label="Outcome for student '+id+'">'+options([[0,'Fail'],[1,'Pass']],r.y)+'</select>',
+   '<select id="g'+id+'" aria-label="Cluster for student '+id+'">'+options(['foundation','transition','extended'].map(g=>[g,g]),r.g)+'</select>',
+   '<span id="change'+id+'">'+(before[id]?row(before[id]):'Added')+'</span>'
+ ]);
+ $('grid').innerHTML=table(['Student ID','Study minutes','Outcome','Cluster','Previous version'],cells);
+ $('notice').textContent='Edit a cell to compare it with the current run.';
+}
+function draftRow(id){
+ return {m:+$('m'+id).value,y:+$('y'+id).value,g:$('g'+id).value};
+}
+$('edit').oninput=()=>{
+ let changed=0;
+ for(const id of Object.keys(after)){
+   const dirty=row(draftRow(id))!==row(after[id]);
+   $('m'+id).closest('tr').classList.toggle('pending',dirty);
+   $('change'+id).textContent=dirty?row(after[id]):before[id]?row(before[id]):'Added';
+   if(dirty)changed++;
+ }
+ $('notice').textContent=changed?changed+' pending row'+(changed===1?'':'s')+' · Run edits to retrain.':'Edit a cell to compare it with the current run.';
+};
 $('edit').onsubmit=e=>{
- e.preventDefault();let id=+$('student').value,r={m:+$('minutes').value,y:+$('outcome').value,g:$('cluster').value};
- if(row(r)===row(after[id])){$('notice').textContent='Change the minutes, outcome or cluster to run a new comparison.';return}
- before=after;after={...after,[id]:r};edited=id;rebuild();$('notice').textContent='ID '+id+' updated. Follow the comparison below.';document.querySelector('nav').scrollIntoView({block:'start'});
+ e.preventDefault();
+ const next=Object.fromEntries(Object.keys(after).map(id=>[id,draftRow(id)]));
+ const changed=Object.keys(after).filter(id=>row(next[id])!==row(after[id]));
+ if(!changed.length){$('notice').textContent='Change a cell before running the comparison.';return}
+ before=after;
+ after=next;
+ edited=+changed[0];
+ rebuild();
+ $('notice').textContent=changed.length+' edited row'+(changed.length===1?'':'s')+' applied.';
+ document.querySelector('nav').scrollIntoView({block:'start'});
 };
 $('original').onclick=()=>{edited=null;before=after=rows.before;rebuild()};
 function candidate(id){let a=before[id],b=after[id],r=b||a,mag=100;if(a&&b&&a.y===b.y)mag=Math.min(100,Math.max(Math.abs(a.m-b.m),a.g===b.g?0:25));let loss=predict(base,r.m)!==r.y?100:0,group=V.filter(v=>v.g===r.g),err=group.length?Math.floor(100*(group.length-count(group,updated))/group.length):0;return {id,name:'ID '+id,g:r.g,ids:[id],score:(30*mag+50*loss+20*err)/100,mag,loss,err}}
@@ -47,9 +76,9 @@ function render(){let states=heapRun(),s=step[phase]||0,max=[visits.length-1,cha
 document.querySelector('nav').innerHTML=titles.map((t,i)=>'<button onclick="go('+i+')" class="'+(phase===i?'active':'')+'" aria-current="'+(phase===i?'step':'false')+'">0'+(i+1)+'　'+t+'</button>').join('');
 if(phase===0){let {i,lo,hi}=visits[s],same=A[i]===B[i],mid=(lo+hi)>>1,range=(l,h)=>l===h?'ID '+l:l+' – '+h;
 desc='Compare the two hashes at each node. A matching pair skips the entire branch.';let nodes=[[320,52,range(lo,hi),true]],edges=[];if(lo!==hi&&!same){nodes.push([175,177,range(lo,mid),false],[465,177,range(mid+1,hi),false]);edges=[[0,1],[0,2]]}graphic=graph(nodes,edges);
-body='<b>'+ (same?'Hashes match · skip this branch':lo===hi?'Changed record found':'Hashes differ · inspect both children')+'</b>';info='<h3>Comparison inspector</h3><p>Node '+i+' covers '+range(lo,hi)+'.</p><h3>Before hash</h3><code>'+A[i].toString(16)+'</code><h3>After hash</h3><code>'+B[i].toString(16)+'</code><p>1,024 fixed ID slots yield 2,047 nodes. This run visits '+visits.length+' nodes. Each training version contains 12 records.</p>';if(edited)body+='<div class="run-actions"><button onclick="jumpToEdit()">Find ID '+edited+' in the tree</button></div>';if(lo===hi)info+='<p>Before: '+row(before[lo])+'<br>After: '+row(after[lo])+'</p>';let found=visits.slice(0,s+1).filter(v=>v.lo===v.hi&&A[v.i]!==B[v.i]);body+='<p>Changes found: '+(found.map(v=>'ID '+v.lo).join(', ')||'none yet')+'</p>'}
+body='<b>'+ (same?'Hashes match · skip this branch':lo===hi?'Changed record found':'Hashes differ · inspect both children')+'</b>';info='<h3>Comparison inspector</h3><p>Node '+i+' covers '+range(lo,hi)+'.</p><h3>Before hash</h3><code>'+A[i].toString(16)+'</code><h3>After hash</h3><code>'+B[i].toString(16)+'</code><p>1,024 fixed ID slots yield 2,047 nodes. This run visits '+visits.length+' nodes. Each training version contains 12 records.</p>';if(edited)body+='<div class="run-actions">'+changes.map(id=>'<button onclick="jumpToEdit('+id+')">Find ID '+id+' in the tree</button>').join('')+'</div>';if(lo===hi)info+='<p>Before: '+row(before[lo])+'<br>After: '+row(after[lo])+'</p>';let found=visits.slice(0,s+1).filter(v=>v.lo===v.hi&&A[v.i]!==B[v.i]);body+='<p>Changes found: '+(found.map(v=>'ID '+v.lo).join(', ')||'none yet')+'</p>'}
 if(phase===1&&!changes.length){desc='The two versions match. No stages are affected.';info='Edit a training record to trace its dependencies.'}else if(phase===1){let trace=pipelineTrace(), active=trace.stages.slice(0,s+1);let names=['Training data','Prepare rows','Train model','Evaluate','Report metrics','Validation data'],pos=[[80,65],[240,65],[400,65],[400,180],[560,180],[165,180]];desc='Follow the downstream dependencies of the changed training dataset.';graphic=graph(pos.map(([x,y],i)=>[x,y,names[i],active.includes(i)]),trace.edges);body='<b>Reached '+names[s]+'</b>';if(s===2)body+='<div class="model-rules">Learned rule · '+rule(updated)+'</div>';if(s===3)body+='<p>Validation accuracy · '+count(V,base)+'/12 → '+count(V,updated)+'/12</p>';info='<h3>Dependency inspector</h3><p>'+['Training data changed, so traversal begins here.','Preparation reads the changed training rows.','Training learns up to two levels of decisions from study minutes.','Evaluation takes two inputs: the trained model and the validation data.','Reporting consumes the evaluation results.'][s]+'</p><h3>Affected stages</h3>'+active.map(i=>names[i]).join(' → ')+'<p>Validation is an independent input. An arrow points from a prerequisite to its consumer.</p>'}
-if(phase===2){let st=states[s];desc='Insert candidates into a max-heap, then remove the highest priority until the trial budget is spent.';let coords=[[320,42],[165,118],[480,118],[76,203],[235,203],[405,203]];graphic=st.h.length?graph(st.h.map((c,i)=>[...coords[i],c.name+' · '+c.score.toFixed(2),i===0]),st.h.slice(1).map((_,i)=>[i>>1,i+1])):'<div class="model-rules">'+(changes.length?(st.done.length?'All candidates have been scheduled.':'Press Step to insert the first candidate.'):'No changed records to schedule.')+'</div>';body='<b>'+st.msg+'</b><p>Scheduled: '+(st.done.map(x=>x.name).join(', ')||'none yet')+'</p>';info='<h3>Experiment settings</h3><div class="controls"><label>Unit <select id="unit"><option>row</option><option>cluster</option></select></label><label>Budget <select id="budget">'+Array.from({length:((mode==='row'?candidates:groups).length+1)},(_,i)=>'<option>'+i+'</option>').join('')+'</select></label></div><h3>Priority calculation</h3><p>30% change magnitude + 50% baseline disagreement + 20% cluster error. Smaller IDs win ties. Each cluster takes its highest member score.</p>';let top=st.h[0];if(edited)info+='<h3>Your edit · ID '+edited+'</h3><p>Priority '+candidates[0].score.toFixed(2)+' · '+candidates[0].g+'</p>';if(edited&&!top)info+='<p>0.30 × '+candidates[0].mag+' + 0.50 × '+candidates[0].loss+' + 0.20 × '+candidates[0].err+' = '+candidates[0].score.toFixed(2)+'</p>';if(top&&mode==='row')info+='<h3>Heap root · '+top.name+'</h3><code>0.30 × '+top.mag+' + 0.50 × '+top.loss+' + 0.20 × '+top.err+' = '+top.score.toFixed(2)+'</code>'}
+if(phase===2){let st=states[s];desc='Insert candidates into a max-heap, then remove the highest priority until the trial budget is spent.';let coords=[[320,42],[165,118],[480,118],[76,203],[235,203],[405,203],[565,203]];graphic=st.h.length>7?table(["Heap position","Candidate","Priority"],st.h.map((c,i)=>[i+1,c.name,c.score.toFixed(2)])):st.h.length?graph(st.h.map((c,i)=>[...coords[i],c.name+' · '+c.score.toFixed(2),i===0]),st.h.slice(1).map((_,i)=>[i>>1,i+1])):'<div class="model-rules">'+(changes.length?(st.done.length?'All candidates have been scheduled.':'Press Step to insert the first candidate.'):'No changed records to schedule.')+'</div>';body='<b>'+st.msg+'</b><p>Scheduled: '+(st.done.map(x=>x.name).join(', ')||'none yet')+'</p>';info='<h3>Experiment settings</h3><div class="controls"><label>Unit <select id="unit"><option>row</option><option>cluster</option></select></label><label>Budget <select id="budget">'+Array.from({length:((mode==='row'?candidates:groups).length+1)},(_,i)=>'<option>'+i+'</option>').join('')+'</select></label></div><h3>Priority calculation</h3><p>30% change magnitude + 50% baseline disagreement + 20% cluster error. Smaller IDs win ties. Each cluster takes its highest member score.</p>';let top=st.h[0];if(edited)info+='<h3>Your edits</h3>'+candidates.map(c=>'<p>'+c.name+' · Priority '+c.score.toFixed(2)+'</p>').join('');if(edited&&changes.length===1&&!top)info+='<p>0.30 × '+candidates[0].mag+' + 0.50 × '+candidates[0].loss+' + 0.20 × '+candidates[0].err+' = '+candidates[0].score.toFixed(2)+'</p>';if(top&&mode==='row')info+='<h3>Heap root · '+top.name+'</h3><code>0.30 × '+top.mag+' + 0.50 × '+top.loss+' + 0.20 × '+top.err+' = '+top.score.toFixed(2)+'</code>'}
 if(phase===3){
  desc='Each trial restores selected records in a fresh copy of the updated data and trains a new decision tree.';
  let baseline=count(V,base),now=count(V,updated),done=states.at(-1).done;
@@ -65,6 +94,6 @@ if(phase===0)$('insight').innerHTML+='<details><summary>Inspect dataset versions
 if(phase===2){$('unit').value=mode;$('budget').value=budget;$('unit').onchange=e=>{mode=e.target.value;budget=Math.min(budget,mode==='row'?candidates.length:groups.length);go(2,true)};$('budget').onchange=e=>{budget=+e.target.value;go(2,true)}}
 if(phase<3){const at=v=>{stop();step[phase]=v;render()};$('prevOp').disabled=s===0;$('nextOp').disabled=s===max;$('prevOp').onclick=()=>at(s-1);$('nextOp').onclick=()=>at(s+1);$('seek').oninput=e=>at(+e.target.value);$('auto').onclick=()=>{if(timer)stop();else{if(s===max)step[phase]=0;timer=setInterval(()=>{step[phase]++;if(step[phase]>=max)stop();render()},650)}render()}}
 $('next').textContent=phase===3?'Back to comparison':'Continue to '+titles[phase+1].toLowerCase();$('next').onclick=()=>go((phase+1)%4)}
-function jumpToEdit(){step[0]=visits.findIndex(v=>v.lo===edited&&v.hi===edited);go(0)}
+function jumpToEdit(id){step[0]=visits.findIndex(v=>v.lo===id&&v.hi===id);go(0)}
 function go(i,restart=false){stop();phase=i;if(restart)step[i]=0;render()}
 $('sample').onclick=$('reset').onclick=()=>{before=rows.before;after=rows.after;edited=null;rebuild()};rebuild();

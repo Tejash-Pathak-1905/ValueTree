@@ -1,6 +1,6 @@
 # ValueTree
 
-Edit one student's record and see how that change affects a pass/fail classifier.
+Edit one or more student records and see how that change affects a pass/fail classifier.
 
 **Run the demo:** open `dist/lab.html` in a browser. The compiled C module is included. For the introduction and guided solution, open `dist/index.html`.
 
@@ -16,7 +16,7 @@ Edit one student's record and see how that change affects a pass/fail classifier
 ## A two-minute demonstration
 
 1. Open the lab and click **Reset sample**. The updated model gets 8 of the 12 validation students correct.
-2. For student **6**, change **Fail** to **Pass** and click **Run my edit**. Use **Find ID 6 in the tree** to inspect the changed leaf.
+2. For student **6**, change **Fail** to **Pass** and click **Run edits**. Use **Find ID 6 in the tree** to inspect the changed leaf.
 3. Open **Trace dependencies** and step from the training data through preparation, training, evaluation and reporting.
 4. In **Schedule trials**, step through insertion and removal. For this edit, ID 6 has priority 80.00. The score combines change magnitude (30%), baseline model disagreement (50%), and updated cluster error (20%).
 5. Open **Review results**. The updated model recovers four predictions and scores 12/12. Reverting the edit in a separate trial shows its measured effect.
@@ -28,6 +28,6 @@ The website lives in `dist/`. All three pages read the same student records from
 After changing the C files, run `.\build.ps1` with Zig installed (or pass `-Zig` followed by the compiler path). Refresh the lab. JavaScript and HTML edits only need a refresh.
 ## Excel presentation
 
-Open **dist/index.html** and select **Start the Excel demo**. Choose one of the three workbooks in [dist/datasets](dist/datasets), or download it from the page. Each contains Original, Updated and Validation tabs. Click **Train original**, then **Train updated**, and compare each prediction with the actual outcome. To present your own edits, save a copy in Excel and load it using **Use an edited Excel workbook**.
+Open **dist/index.html** and select **Run the decision tree**. Choose one of the three workbooks in [dist/datasets](dist/datasets), or download it from the page. Each contains Original, Updated and Validation tabs. Click **Train original**, then **Train updated**, and compare each prediction with the actual outcome. To present your own edits, save a copy in Excel and load it using **Use an edited Excel workbook**.
 
 On the Solution page, **See a branching DAG** opens the static campus analytics example. The green branch identifies the downstream computations affected by a corrected attendance upload.

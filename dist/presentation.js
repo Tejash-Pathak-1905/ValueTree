@@ -76,8 +76,14 @@ function render(){
   const score=answers=>answers.filter((y,i)=>y===+input.Validation[i].passed).length;
   const total=input.Validation.length;
   get('scores').textContent=original?'Original: '+score(original)+'/'+total+(updated?'  →  Updated: '+score(updated)+'/'+total+'  ('+((score(updated)-score(original))*100/total).toFixed(2)+' percentage points)':''):'Ready to train on '+input.Original.length+' original records.';
-  get('predictions').innerHTML=table(['Student','Minutes','Actual','Original prediction','Updated prediction'],input.Validation.map((r,i)=>[Number(r.id),Number(r.study_minutes),outcome(r.passed),original?outcome(original[i]):'—',updated?outcome(updated[i])+(updated[i]===+r.passed?' ✓':' ×'):'—']));
+  get('predictions').innerHTML=original?table(['Student','Minutes','Actual','Original prediction','Updated prediction'],input.Validation.map((r,i)=>[Number(r.id),Number(r.study_minutes),outcome(r.passed),original?outcome(original[i]):'—',updated?outcome(updated[i])+(updated[i]===+r.passed?' ✓':' ×'):'—'])):'';
   get('second').disabled=!original;
+  if(updated){
+    const lines=get('predictions').querySelectorAll('tbody tr');
+    lines.forEach((line,i)=>line.classList.toggle('changed-prediction',original[i]!==updated[i]));
+    const differences=updated.filter((y,i)=>y!==original[i]).length;
+    get('scores').textContent+=' · '+differences+' changed prediction'+(differences===1?'':'s');
+  }
 }
 function table(labels,rows){return '<div class="sheet-scroll"><table><thead><tr>'+labels.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function loadCase(){
