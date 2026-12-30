@@ -1,0 +1,13 @@
+id,study_minutes,passed,cluster
+1,50,0,foundation
+3,140,0,foundation
+4,160,0,transition
+5,180,0,transition
+6,200,0,transition
+7,220,0,transition
+8,245,1,transition
+9,285,1,extended
+10,360,1,extended
+11,420,1,transition
+12,480,1,extended
+13,510,1,extended
