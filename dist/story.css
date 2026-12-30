@@ -24,9 +24,9 @@
 .opening:before{content:"";position:absolute;inset:0 calc((100% - 100vw)/2);background:radial-gradient(ellipse at 80% 30%,#28513c 0,transparent 59%),#123126;z-index:-1}
 .story:has(.opening){overflow-x:clip}
 .problem .label{color:#d3ef9f}
-.opening h1{font:normal clamp(42px,5.2vw,70px)/1.03 Georgia;letter-spacing:-.055em;margin:12px 0 16px}
+.opening h1{font:normal clamp(38px,4.1vw,52px)/1.03 Georgia;letter-spacing:-.055em;margin:12px 0 16px}
 .opening h1 em{color:#d6f5a0;display:block}
-.problem p{font-size:18px;line-height:1.5;max-width:43ch;color:#d7e3d8;margin:0 0 22px}
+.problem p{font-size:18px;line-height:1.5;max-width:54ch;color:#d7e3d8;margin:0 0 22px}
 .problem .cta{background:#d6f5a0;color:#133425;font-weight:600;padding:10px 20px;border-radius:8px}
 .problem .cta:hover{background:#e6ffc2}
 .accuracy{margin:0;padding:24px 0 14px;min-width:0;font-variant-numeric:tabular-nums}
@@ -45,4 +45,4 @@
 .objectives ol{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:0;padding:0;list-style:none;counter-reset:objective}
 .objectives li{display:flex;align-items:center;gap:12px;line-height:1.4;counter-increment:objective}
 .objectives li:before{content:counter(objective);font:20px Georgia;color:#23563a;background:#e1ebd6;border-radius:50%;flex:0 0 34px;text-align:center;line-height:34px}
-@media(max-width:760px){.opening{grid-template-columns:1fr;gap:20px;padding:28px 0}.accuracy{padding:0}.measure{margin-top:12px}.segments{height:17px}.objectives{display:block;padding:22px 0}.objectives ol{grid-template-columns:1fr;gap:10px;margin-top:16px}.problem p{font-size:16px}.opening h1{font-size:clamp(36px,8.7vw,52px)}}
+@media(max-width:760px){.opening{grid-template-columns:1fr;gap:20px;padding:28px 0}.accuracy{padding:0}.measure{margin-top:12px}.segments{height:17px}.objectives{display:block;padding:22px 0}.objectives ol{grid-template-columns:1fr;gap:10px;margin-top:16px}.problem p{font-size:16px}.opening h1{font-size:clamp(32px,8.2vw,48px)}}

@@ -3,12 +3,12 @@
   <div class="opening">
     <div class="problem">
       <div class="label">Problem statement</div>
-      <h1>Which edits caused <em>accuracy to drop?</em></h1>
-      <p>Six training records changed. After retraining, four students received the wrong prediction.</p>
+      <h1>Tracing accuracy loss <em>to training data changes</em></h1>
+      <p>When a model loses accuracy after retraining, the overall score hides which edits affected its predictions. Testing every edit can be costly. ValueTree ranks the changes and measures the effect of reverting each selected edit on the same validation set.</p>
       <a class="cta" href="#spreadsheet-demo">Run the comparison</a>
     </div>
     <figure class="accuracy" aria-label="Label flips example. Validation accuracy fell from 12 of 12 correct to 8 of 12 correct.">
-      <figcaption>Validation accuracy <span>Label flips</span></figcaption>
+      <figcaption>Validation accuracy <span>Six records changed</span></figcaption>
       <div class="measure"><span>Original</span><strong>100%</strong></div>
       <div class="segments" aria-hidden="true"></div>
       <div class="measure"><span>Updated</span><strong>66.67%</strong></div>
@@ -21,7 +21,7 @@
     <ol>
       <li>Find the changed records.</li>
       <li>Trace dependencies and rank edits.</li>
-      <li>Revert each edit and measure its impact.</li>
+      <li>Retrain and measure the impact of each selected edit.</li>
     </ol>
   </div>
 </section>
