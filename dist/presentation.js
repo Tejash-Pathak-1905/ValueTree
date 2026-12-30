@@ -62,16 +62,42 @@ async function readWorkbook(file) {
 const get=id=>document.getElementById(id);
 let input,original,updated,token=0;
 const outcome=x=>Number(x)===1?'Pass':'Fail';
-function run(rows){
+function run(rows, validation=input.Validation){
   wasm.reset_examples();
   rows.forEach(r=>wasm.add_example(+r.study_minutes,+r.passed));
   wasm.train();
-  return input.Validation.map(r=>{
+  return validation.map(r=>{
     let i=1;
     while(wasm.decision(i)>0)i=2*i+Number(+r.study_minutes>=wasm.decision(i));
     return Number(wasm.decision(i)===-2);
   });
 }
+function compareExamples(){
+  const validation=studentFiles.validation;
+  const baseline=run(studentFiles.before,validation);
+  const correct=answers=>answers.filter((y,i)=>y===+validation[i].passed).length;
+  const total=validation.length;
+  const result=cases.map((demo,index)=>{
+    const predictions=run(demo.after,validation);
+    const changed=validation.filter((r,i)=>predictions[i]!==baseline[i]);
+    const ids=changed.map(r=>r.id).join(', ');
+    const accuracy=correct(predictions);
+    return ['<button data-example="'+index+'">'+demo.name+'</button>',
+      correct(baseline)+'/'+total,accuracy+'/'+total+' ('+(100*accuracy/total).toFixed(2)+'%)',
+      changed.length,ids||'None'];
+  });
+  get('comparison').innerHTML=table(['Dataset','Original correct','Updated accuracy','Changed decisions','Validation IDs'],result)
+    +'<p>Select a dataset name to see every prediction beside the actual outcome.</p>';
+  get('comparison').querySelectorAll('button').forEach(button=>button.onclick=()=>{
+    get('example').value=button.dataset.example;
+    loadCase();
+    original=run(input.Original);
+    updated=run(input.Updated);
+    render();
+    get('detail').scrollIntoView({block:'start'});
+  });
+}
+get('runAll').onclick=compareExamples;
 function render(){
   const score=answers=>answers.filter((y,i)=>y===+input.Validation[i].passed).length;
   const total=input.Validation.length;
